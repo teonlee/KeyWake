@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>KeyWake Setup</title>
+<style>
+:root{
+  --bg:#F5F5F7;--card:#FFFFFF;--fill:rgba(118,118,128,.12);--label:#000;--label2:rgba(60,60,67,.6);
+  --label3:rgba(60,60,67,.3);--sep:rgba(60,60,67,.29);--blue:#007AFF;--green:#34C759;--red:#FF3B30;
+  --orange:#FF9500;--material:rgba(245,245,247,.72);--sheet:#FFFFFF;--scrim:rgba(0,0,0,.32);
+  --radius:12px;--row:44px;--pad:16px;
+  --ease:cubic-bezier(.32,.72,0,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#000;--card:#1C1C1E;--fill:rgba(118,118,128,.24);--label:#FFF;--label2:rgba(235,235,245,.6);
+  --label3:rgba(235,235,245,.3);--sep:rgba(84,84,88,.6);--blue:#0A84FF;--green:#30D158;--red:#FF453A;
+  --orange:#FF9F0A;--material:rgba(0,0,0,.7);--sheet:#1C1C1E;--scrim:rgba(0,0,0,.55)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--label);
+  font:17px/1.29 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  letter-spacing:-.022em;-webkit-font-smoothing:antialiased;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+main{max-width:640px;margin:0 auto;padding:0 var(--pad) 120px}
+
+/* Header: product-settings style (like AirPods in iOS Settings) */
+.hero{text-align:center;padding:40px 0 26px}
+.icon{width:84px;height:84px;border-radius:19px;display:block;margin:0 auto 14px;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.12)}
+h1{font-size:28px;line-height:1.14;font-weight:700;letter-spacing:-.021em;margin:0}
+.sub{margin:4px 0 0;color:var(--label2);font-size:15px;letter-spacing:-.016em}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;
+  background:var(--card);font-size:13px;font-weight:600;letter-spacing:-.006em;color:var(--label2);
+  box-shadow:0 0 0 .5px var(--sep)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--label3);transition:background .3s}
+.pill.ok .dot{background:var(--green)}
+.pill.bad .dot{background:var(--orange)}
+.pill.setup{color:var(--blue)}
+.pill.setup .dot{background:var(--blue);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* Inset grouped lists */
+section{margin-top:30px}
+.hd{margin:0 0 7px var(--pad);font-size:13px;line-height:1.38;font-weight:400;text-transform:uppercase;
+  letter-spacing:-.003em;color:var(--label2)}
+.card{background:var(--card);border-radius:var(--radius);overflow:hidden}
+.ft{margin:7px var(--pad) 0;font-size:13px;line-height:1.38;letter-spacing:-.003em;color:var(--label2)}
+.ft strong{color:var(--label);font-weight:600}
+.row{position:relative;display:flex;align-items:center;min-height:var(--row);padding:0 var(--pad);gap:12px}
+.row+.row::before,.row+.more::before,.more+.row::before,.nets+.row::before,.row+.nets::before{
+  content:"";position:absolute;top:0;left:var(--pad);right:0;height:1px;background:var(--sep);transform:scaleY(.5);transform-origin:top}
+.row.icon-row+.row::before{left:60px}
+.lbl{flex:0 0 118px;white-space:nowrap}
+.row input[type=text],.row input[type=password],.row input[type=tel]{flex:1;min-width:0;border:0;outline:0;
+  background:none;padding:11px 0;color:var(--label)}
+input::placeholder{color:var(--label3)}
+.row.err .lbl{color:var(--red)}
+.msg{display:none;margin:7px var(--pad) 0;font-size:13px;line-height:1.38;color:var(--red)}
+.msg.on{display:block}
+.reveal{border:0;background:none;color:var(--blue);padding:8px 0 8px 6px;cursor:pointer;font-size:15px;flex:none}
+.reveal:active{opacity:.4}
+
+/* Scan header row */
+.row.scan{justify-content:space-between}
+.scan .t{color:var(--label2);font-size:15px}
+.btn-text{border:0;background:none;color:var(--blue);padding:10px 0 10px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn-text:disabled{color:var(--label3);cursor:default}
+.btn-text:not(:disabled):active{opacity:.4}
+
+/* Network list */
+.nets{list-style:none;margin:0;padding:0;position:relative}
+.nets li{position:relative}
+.nets li+li::before{content:"";position:absolute;top:0;left:44px;right:0;height:1px;background:var(--sep);transform:scaleY(.5);transform-origin:top}
+.net{width:100%;display:flex;align-items:center;gap:0;min-height:var(--row);padding:0 var(--pad) 0 0;border:0;background:none;text-align:left;cursor:pointer}
+.net:active,.net:focus-visible{background:var(--fill);outline:0}
+.net .chk{width:44px;flex:none;display:flex;justify-content:center;color:var(--blue);visibility:hidden}
+.net.sel .chk{visibility:visible}
+.net .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:11px 8px 11px 0}
+.net svg.lock{width:11px;height:14px;margin-right:9px;fill:var(--label)}
+.net svg.wifi{width:17px;height:13px}
+.empty{padding:12px var(--pad);color:var(--label2);font-size:15px}
+
+/* Disclosure (BotFather helper) */
+.more{position:relative}
+.more summary{list-style:none;display:flex;align-items:center;min-height:var(--row);padding:0 var(--pad);cursor:pointer;color:var(--blue);gap:10px}
+.more summary::-webkit-details-marker{display:none}
+.more summary .chev{margin-left:auto;width:8px;height:13px;transition:transform .35s var(--ease);fill:none;stroke:var(--label3);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.more[open] summary .chev{transform:rotate(90deg)}
+.steps{margin:0;padding:2px var(--pad) 16px 46px;font-size:15px;line-height:1.4;color:var(--label);counter-reset:s;list-style:none}
+.steps li{position:relative;padding:7px 0}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:-30px;top:8px;width:20px;height:20px;border-radius:50%;
+  background:var(--fill);color:var(--label2);font-size:12px;font-weight:600;line-height:20px;text-align:center;letter-spacing:0}
+.steps code{font:13.5px ui-monospace,"SF Mono",Menlo,monospace;background:var(--fill);padding:1px 5px;border-radius:5px;letter-spacing:0;word-break:break-all}
+.steps b{font-weight:600}
+.steps .note{color:var(--label2);font-size:13px}
+
+/* Icon tiles + iOS switch */
+.tile{width:29px;height:29px;border-radius:7px;flex:none;display:grid;place-items:center;background:var(--green)}
+.tile svg{width:17px;height:17px;fill:#fff}
+.row .grow{flex:1}
+.switch{appearance:none;-webkit-appearance:none;margin:0;flex:none;position:relative;width:51px;height:31px;border-radius:16px;
+  background:var(--fill);cursor:pointer;transition:background .25s ease}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;
+  box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .3s var(--ease)}
+.switch:checked{background:var(--green)}
+.switch:checked::after{transform:translateX(20px)}
+.switch:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.reveal-group{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
+.reveal-group>div{overflow:hidden;min-height:0}
+.reveal-group.open{grid-template-rows:1fr}
+.reveal-group .row:first-child::before{content:"";position:absolute;top:0;left:var(--pad);right:0;height:1px;background:var(--sep);transform:scaleY(.5);transform-origin:top}
+.zero{display:flex;align-items:center;gap:6px;color:var(--green);font-weight:600;font-size:15px;letter-spacing:-.016em}
+.zero svg{width:14px;height:14px;fill:currentColor}
+
+/* Plain value rows (About) */
+.val{margin-left:auto;color:var(--label2);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.danger{width:100%;border:0;background:none;color:var(--red);cursor:pointer;justify-content:center}
+.danger:active{background:var(--fill)}
+
+/* Bottom bar: translucent material, content scrolls under it */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom));
+  background:var(--material);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.bar::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--sep);transform:scaleY(.5)}
+.bar .in{max-width:608px;margin:0 auto}
+.primary{width:100%;height:50px;border:0;border-radius:var(--radius);background:var(--blue);color:#fff;font-weight:600;font-size:17px;
+  cursor:pointer;transition:transform .15s var(--ease),opacity .15s}
+.primary:active{transform:scale(.98);opacity:.85}
+.primary:disabled{opacity:.4;transform:none}
+.primary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.secondary{width:100%;height:50px;border:0;border-radius:var(--radius);background:var(--fill);color:var(--blue);font-weight:600;font-size:17px;cursor:pointer}
+.secondary:active{opacity:.6}
+
+/* Spinner (iOS activity indicator) */
+.spin{width:18px;height:18px;flex:none;animation:rot .9s steps(8) infinite}
+.spin line{stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* Sheet + alert */
+.scrim{position:fixed;inset:0;z-index:10;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .35s ease}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:11;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;background:var(--sheet);
+  border-radius:14px 14px 0 0;padding:8px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);
+  visibility:hidden;transition:transform .5s var(--ease),visibility 0s .5s;box-shadow:0 -10px 40px rgba(0,0,0,.12)}
+.sheet.on{transform:none;visibility:visible;transition-delay:0s}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--label3);margin:0 auto 18px}
+.sheet h3{margin:0;font-size:22px;line-height:1.27;font-weight:700;letter-spacing:-.018em;text-align:center}
+.sheet .lead{text-align:center;color:var(--label2);font-size:15px;margin:6px 0 18px}
+.prog{list-style:none;margin:0 0 20px;padding:0;background:var(--bg);border-radius:var(--radius)}
+.prog li{position:relative;display:flex;align-items:center;gap:12px;min-height:var(--row);padding:0 var(--pad);color:var(--label3)}
+.prog li+li::before{content:"";position:absolute;top:0;left:46px;right:0;height:1px;background:var(--sep);transform:scaleY(.5)}
+.prog .st{width:18px;height:18px;flex:none;display:grid;place-items:center}
+.prog .st i{width:8px;height:8px;border-radius:50%;background:var(--label3)}
+.prog li.now{color:var(--label)}
+.prog li.now .st{color:var(--blue)}
+.prog li.done{color:var(--label)}
+.prog li.done .st,.prog li.fail .st{border-radius:50%}
+.prog li.done .st{background:var(--green)}
+.prog li.fail{color:var(--label)}
+.prog li.fail .st{background:var(--red)}
+.prog svg.mark{width:10px;height:10px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.sheet .actions{display:grid;gap:10px}
+.next{margin:0 0 20px;padding:12px var(--pad);background:var(--bg);border-radius:var(--radius);font-size:15px;line-height:1.45}
+.next code{font:14px ui-monospace,"SF Mono",Menlo,monospace}
+.alert{position:fixed;z-index:12;top:50%;left:50%;width:270px;transform:translate(-50%,-50%) scale(1.1);opacity:0;pointer-events:none;
+  border-radius:14px;overflow:hidden;text-align:center;background:var(--material);
+  -webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);
+  visibility:hidden;transition:transform .3s var(--ease),opacity .2s ease,visibility 0s .3s}
+.alert.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto;visibility:visible;transition-delay:0s}
+.alert .body{padding:19px 16px 18px}
+.alert h4{margin:0;font-size:17px;font-weight:600;letter-spacing:-.022em}
+.alert p{margin:4px 0 0;font-size:13px;line-height:1.38;letter-spacing:-.006em}
+.alert .btns{display:grid;grid-template-columns:1fr 1fr;position:relative}
+.alert .btns::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--sep);transform:scaleY(.5)}
+.alert .btns button{height:44px;border:0;background:none;font-size:17px;color:var(--blue);cursor:pointer;position:relative}
+.alert .btns button+button::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--sep);transform:scaleX(.5)}
+.alert .btns .destroy{color:var(--red);font-weight:600}
+.alert .btns button:active{background:var(--fill)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (min-width:700px){
+  main{padding-bottom:140px}
+  .hero{padding-top:64px}
+  .sheet{bottom:50%;border-radius:16px;transform:translateY(calc(50% + 40px)) scale(.96);opacity:0;pointer-events:none;
+    transition:transform .45s var(--ease),opacity .25s ease,visibility 0s .45s;max-width:440px}
+  .sheet.on{transform:translateY(50%);opacity:1;pointer-events:auto}
+  .grab{visibility:hidden;margin-bottom:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-iteration-count:1!important}
+  .spin{animation:rot 1.6s steps(8) infinite!important}
+}
+@media (prefers-reduced-transparency:reduce){.bar,.alert{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <img class="icon" src="{{ICON}}" alt="KeyWake icon" width="84" height="84">
+    <h1>KeyWake</h1>
+    <p class="sub">Mac mini Remote Unlocker</p>
+    <div class="pills">
+      <span class="pill" id="usb" role="status"><i class="dot"></i><span>Checking USB…</span></span>
+      <span class="pill setup"><i class="dot"></i>Setup Mode</span>
+    </div>
+  </header>
+
+  <form id="f" novalidate autocomplete="off">
+  <!-- 1. Wi-Fi -->
+  <section aria-labelledby="h-wifi">
+    <h2 class="hd" id="h-wifi">Wi-Fi Network</h2>
+    <div class="card">
+      <div class="row scan">
+        <span class="t">Networks Nearby</span>
+        <button type="button" class="btn-text" id="scan">Scan</button>
+      </div>
+      <ul class="nets" id="nets" hidden></ul>
+      <label class="row" id="r-ssid"><span class="lbl">Network</span>
+        <input type="text" id="ssid" name="ssid" placeholder="Name (SSID)" maxlength="32" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      <label class="row" id="r-wifi_password"><span class="lbl">Password</span>
+        <input type="password" id="wifi_password" placeholder="Wi-Fi password" maxlength="64" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button type="button" class="reveal" data-for="wifi_password">Show</button></label>
+    </div>
+    <p class="msg" id="e-ssid"></p><p class="msg" id="e-wifi_password"></p>
+    <p class="ft">Tap a network or type its name. Typing works for hidden networks, or to set up KeyWake before you move it somewhere else. 2.4 GHz networks only.</p>
+  </section>
+
+  <!-- 2. Telegram -->
+  <section aria-labelledby="h-tg">
+    <h2 class="hd" id="h-tg">Telegram Bot</h2>
+    <div class="card">
+      <label class="row" id="r-token"><span class="lbl">Bot Token</span>
+        <input type="password" id="token" placeholder="123456789:ABC…" maxlength="90" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button type="button" class="reveal" data-for="token">Show</button></label>
+      <label class="row" id="r-chat_id"><span class="lbl">Your Chat ID</span>
+        <input type="tel" id="chat_id" inputmode="numeric" pattern="[0-9]*" placeholder="123456789" maxlength="15"></label>
+      <details class="more">
+        <summary>Create a bot with @BotFather
+          <svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg></summary>
+        <ol class="steps">
+          <li>Open <b>Telegram</b> on your phone or computer.</li>
+          <li>Search for <b>@BotFather</b> (blue check mark) and tap <b>Start</b>.</li>
+          <li>Send <code>/newbot</code>.</li>
+          <li>Choose a display name, for example <b>My Mac KeyWake</b>.</li>
+          <li>Choose a username. It <b>must end in “bot”</b>, for example <code>MyMacKeyWake_bot</code>.</li>
+          <li>BotFather replies with an <b>HTTP API token</b> like <code>123456789:ABCdef…</code>. Copy it into <b>Bot Token</b> above. Treat it like a password.</li>
+          <li>Find your numeric <b>Chat ID</b>: message <b>@userinfobot</b> and copy the <b>Id</b> it shows.
+            <br><span class="note">Or send any message to your new bot, then open <code>https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code> and read <code>"chat":{"id":…}</code>.</span></li>
+          <li>Open your bot and tap <b>Start</b> once, so it is allowed to message you.</li>
+        </ol>
+      </details>
+    </div>
+    <p class="msg" id="e-token"></p><p class="msg" id="e-chat_id"></p>
+    <p class="ft" id="tg-ft">KeyWake obeys private messages from this chat ID only. Everyone else is ignored.</p>
+  </section>
+
+  <!-- 3. Quick Unlock -->
+  <section aria-labelledby="h-pin">
+    <h2 class="hd" id="h-pin">Quick Unlock (Optional)</h2>
+    <div class="card">
+      <label class="row icon-row">
+        <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg></span>
+        <span class="grow">PIN-Encrypted Unlock</span>
+        <input type="checkbox" role="switch" class="switch" id="pin_enabled" aria-describedby="pin-ft">
+      </label>
+      <div class="reveal-group" id="pin-fields"><div>
+        <label class="row" id="r-mac_password"><span class="lbl">Mac Password</span>
+          <input type="password" id="mac_password" placeholder="Login password" maxlength="64" autocapitalize="off" autocorrect="off" spellcheck="false" tabindex="-1">
+          <button type="button" class="reveal" data-for="mac_password" tabindex="-1">Show</button></label>
+        <label class="row" id="r-pin"><span class="lbl">PIN</span>
+          <input type="password" id="pin" inputmode="numeric" pattern="[0-9]*" placeholder="4–6 digits" maxlength="6" tabindex="-1"></label>
+        <label class="row" id="r-pin_confirm"><span class="lbl">Confirm PIN</span>
+          <input type="password" id="pin_confirm" inputmode="numeric" pattern="[0-9]*" placeholder="Repeat PIN" maxlength="6" tabindex="-1"></label>
+        <div class="row"><span class="zero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5l-9-4zm-1.4 16L6 12.4 7.4 11l3.2 3.2L16.6 8 18 9.4 10.6 17z"/></svg>Zero plaintext stored on board or chat</span></div>
+      </div></div>
+    </div>
+    <p class="msg" id="e-mac_password"></p><p class="msg" id="e-pin"></p><p class="msg" id="e-pin_confirm"></p>
+    <p class="ft" id="pin-ft"></p>
+  </section>
+
+  <!-- About -->
+  <section aria-labelledby="h-about">
+    <h2 class="hd" id="h-about">This KeyWake</h2>
+    <div class="card">
+      <div class="row"><span>Board</span><span class="val" id="board">—</span></div>
+      <div class="row"><span>Firmware</span><span class="val" id="version">—</span></div>
+      <div class="row"><span>Time Zone</span><span class="val" id="tzv">—</span></div>
+    </div>
+    <p class="ft">The time zone comes from this device and is used for timestamps in <strong>/status</strong>.</p>
+  </section>
+
+  <section aria-label="Reset">
+    <div class="card"><button type="button" class="row danger" id="reset">Factory Reset…</button></div>
+    <p class="ft">Erases Wi-Fi, bot, and PIN settings from KeyWake. You can also hold the BOOT button for 10 seconds.</p>
+  </section>
+  </form>
+</main>
+
+<div class="bar"><div class="in"><button type="submit" form="f" class="primary" id="save">Save &amp; Connect</button></div></div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title">
+  <div class="grab"></div>
+  <h3 id="s-title">Saving</h3>
+  <p class="lead" id="s-lead"></p>
+  <ol class="prog" id="prog">
+    <li data-k="check"><span class="st"><i></i></span>Checking settings</li>
+    <li data-k="encrypt" hidden><span class="st"><i></i></span>Encrypting Mac password</li>
+    <li data-k="wifi"><span class="st"><i></i></span><span id="s-wifi">Connecting to Wi-Fi</span></li>
+    <li data-k="restart"><span class="st"><i></i></span>Saving and restarting</li>
+  </ol>
+  <div class="next" id="s-next" hidden>Rejoin your usual Wi-Fi, then send <code>/status</code> to your bot. KeyWake answers in about 30 seconds.</div>
+  <div class="actions" id="s-actions"></div>
+</div>
+
+<div class="alert" id="alert" role="alertdialog" aria-modal="true" aria-labelledby="a-title" aria-describedby="a-body">
+  <div class="body"><h4 id="a-title">Erase All Settings?</h4>
+    <p id="a-body">KeyWake forgets its Wi-Fi, Telegram bot, and PIN unlock, then restarts in setup mode.</p></div>
+  <div class="btns"><button type="button" id="a-cancel">Cancel</button><button type="button" class="destroy" id="a-ok">Erase</button></div>
+</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const DEMO = location.protocol === 'file:' || /[?&]demo\b/.test(location.search);
+let status = null, pinWasOn = false, selected = '';
+
+const SVG = {
+  lock: '<svg class="lock" viewBox="0 0 11 14" aria-hidden="true"><path d="M5.5 0A3.5 3.5 0 0 0 2 3.5V6h-.5A1.5 1.5 0 0 0 0 7.5v5A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 9.5 6H9V3.5A3.5 3.5 0 0 0 5.5 0zM3.5 6V3.5a2 2 0 1 1 4 0V6h-4z"/></svg>',
+  check: '<svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M1.5 6.5l3.6 3.6L12.5 1.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  mark: '<svg class="mark" viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4"/></svg>',
+  x: '<svg class="mark" viewBox="0 0 10 10"><path d="M2.5 2.5l5 5m0-5l-5 5"/></svg>',
+  spin: '<svg class="spin" viewBox="0 0 18 18" aria-hidden="true">' + [...Array(8)].map((_, i) =>
+    `<line x1="9" y1="2" x2="9" y2="5.5" opacity="${(0.25 + i * 0.75 / 7).toFixed(2)}" transform="rotate(${i * 45} 9 9)"/>`).join('') + '</svg>'
+};
+const wifiIcon = bars => {
+  const a = n => `fill="currentColor" opacity="${bars >= n ? 1 : .22}"`;
+  return `<svg class="wifi" viewBox="0 0 17 13" aria-label="Signal ${bars} of 3">
+    <path ${a(3)} d="M8.5 0C5.3 0 2.4 1.2.2 3.3a.6.6 0 0 0 0 .9l1 1c.3.3.7.3.9 0A9.1 9.1 0 0 1 8.5 2.6c2.5 0 4.8 1 6.4 2.6.3.3.7.3.9 0l1-1a.6.6 0 0 0 0-.9A11.9 11.9 0 0 0 8.5 0z"/>
+    <path ${a(2)} d="M8.5 4.4a7 7 0 0 0-4.9 2 .6.6 0 0 0 0 .9l1 1c.3.2.6.2.9 0a4.3 4.3 0 0 1 6 0c.3.2.6.2.9 0l1-1a.6.6 0 0 0 0-.9 7 7 0 0 0-4.9-2z"/>
+    <path ${a(1)} d="M8.5 8.8c-.8 0-1.6.3-2.2.9a.6.6 0 0 0 0 .8l1.8 1.8c.2.2.6.2.8 0l1.8-1.8a.6.6 0 0 0 0-.8c-.6-.6-1.4-.9-2.2-.9z"/></svg>`;
+};
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---- device time zone -> POSIX TZ (UTC-8 means UTC+08:00 in POSIX)
+const off = -new Date().getTimezoneOffset();
+const hh = Math.floor(Math.abs(off) / 60), mm = Math.abs(off) % 60;
+const tzPosix = 'UTC' + (off >= 0 ? '-' : '+') + hh + (mm ? ':' + String(mm).padStart(2, '0') : '');
+const tzLabel = 'UTC' + (off >= 0 ? '+' : '−') + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+let zoneName = '';
+try { zoneName = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+$('tzv').textContent = zoneName ? `${zoneName.split('/').pop().replace(/_/g, ' ')} (${tzLabel})` : tzLabel;
+
+// ---- API (with an offline preview for design review)
+const demoStatus = {mode:'setup', version:'2.0.0', board:'ESP32-S3-Zero', usb:true, configured:false, ssid:'',
+  token_hint:'', chat_id:'', pin_mode:false, pin_fails:0, test:{state:'idle', message:'', ip:''}};
+const demoNets = [{ssid:'Home Wi-Fi', rssi:-48, secure:true}, {ssid:'Studio 2.4G', rssi:-63, secure:true},
+  {ssid:'Guest', rssi:-71, secure:false}, {ssid:'Neighbour-Net', rssi:-84, secure:true}];
+async function api(path, body) {
+  if (DEMO) {
+    await new Promise(r => setTimeout(r, path === '/api/scan' ? 900 : 300));
+    if (path === '/api/scan') return {ok:true, networks:demoNets};
+    if (path === '/api/status') return demoStatus;
+    return {ok:true, state:'testing'};
+  }
+  const r = await fetch(path, body === undefined ? {cache:'no-store'} :
+    {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const j = await r.json().catch(() => ({ok:false, error:'Unexpected reply from KeyWake.'}));
+  if (!r.ok && j.ok === undefined) j.ok = false;
+  return j;
+}
+
+// ---- status pill + prefill
+function showUsb(ok) {
+  const p = $('usb');
+  p.className = 'pill ' + (ok ? 'ok' : 'bad');
+  p.lastElementChild.textContent = ok ? 'USB HID Ready' : 'USB Not Mounted';
+}
+async function refresh(first) {
+  try {
+    const s = await api('/api/status');
+    status = s;
+    showUsb(!!s.usb);
+    $('board').textContent = s.board || '—';
+    $('version').textContent = s.version ? 'v' + s.version : '—';
+    if (first) {
+      if (s.ssid) { $('ssid').value = s.ssid; selected = s.ssid; }
+      if (s.ssid && s.has_wifi_password) $('wifi_password').placeholder = 'Saved · leave blank to keep';
+      if (s.token_hint) $('token').placeholder = `Saved ${s.token_hint} · blank keeps it`;
+      if (s.chat_id) $('chat_id').value = s.chat_id;
+      pinWasOn = !!s.pin_mode;
+      $('pin_enabled').checked = pinWasOn;
+      setPin(pinWasOn, true);
+    }
+    return s;
+  } catch (e) { return null; }
+}
+
+// ---- PIN toggle
+function setPin(on, quiet) {
+  $('pin-fields').classList.toggle('open', on);
+  for (const id of ['mac_password', 'pin', 'pin_confirm']) $(id).tabIndex = on ? 0 : -1;
+  document.querySelector('[data-for=mac_password]').tabIndex = on ? 0 : -1;
+  if (on && pinWasOn) {
+    $('mac_password').placeholder = 'Saved · blank keeps it';
+    $('pin').placeholder = 'Saved · blank keeps it';
+    $('pin_confirm').placeholder = 'Repeat new PIN';
+  }
+  $('pin-ft').innerHTML = on
+    ? 'Your Mac password is encrypted on KeyWake with your PIN (PBKDF2 + AES-256-GCM). Send <strong>/unlock 1234</strong> with your PIN. Five wrong PINs in a row erase the stored password.'
+    : 'Off: nothing about your Mac password is stored. Each <strong>/unlock &lt;password&gt;</strong> carries it, KeyWake types it once and wipes it from memory. Delete the message afterwards.';
+  if (on && !quiet) setTimeout(() => $('mac_password').focus({preventScroll:true}), 250);
+}
+$('pin_enabled').addEventListener('change', e => setPin(e.target.checked));
+
+// ---- show / hide
+document.querySelectorAll('.reveal').forEach(b => b.addEventListener('click', e => {
+  e.preventDefault();
+  const i = $(b.dataset.for), show = i.type === 'password';
+  i.type = show ? 'text' : 'password';
+  b.textContent = show ? 'Hide' : 'Show';
+}));
+
+// ---- scan
+function renderNets(list) {
+  const ul = $('nets');
+  ul.hidden = false;
+  if (!list.length) { ul.innerHTML = '<li class="empty">No 2.4 GHz networks found. Type the name below.</li>'; return; }
+  ul.innerHTML = list.map(n => {
+    const bars = n.rssi >= -60 ? 3 : n.rssi >= -72 ? 2 : 1;
+    const sel = n.ssid === selected ? ' sel' : '';
+    return `<li><button type="button" class="net${sel}" data-ssid="${esc(n.ssid)}" data-secure="${n.secure ? 1 : 0}">
+      <span class="chk">${SVG.check}</span><span class="name">${esc(n.ssid)}</span>${n.secure ? SVG.lock : ''}${wifiIcon(bars)}</button></li>`;
+  }).join('');
+}
+$('nets').addEventListener('click', e => {
+  const b = e.target.closest('.net');
+  if (!b) return;
+  selected = b.dataset.ssid;
+  $('ssid').value = selected;
+  document.querySelectorAll('.net').forEach(n => n.classList.toggle('sel', n === b));
+  clearErr('ssid');
+  if (b.dataset.secure === '1') $('wifi_password').focus({preventScroll:true});
+  else $('wifi_password').value = '';
+});
+$('scan').addEventListener('click', async () => {
+  const b = $('scan');
+  b.disabled = true;
+  b.innerHTML = SVG.spin + 'Scanning';
+  const r = await api('/api/scan').catch(() => null);
+  b.disabled = false;
+  b.textContent = 'Scan Again';
+  if (r && r.ok) renderNets(r.networks || []);
+  else { $('nets').hidden = false; $('nets').innerHTML = `<li class="empty">${esc((r && r.error) || 'Scan failed. Try again.')}</li>`; }
+});
+$('ssid').addEventListener('input', () => {
+  selected = $('ssid').value;
+  document.querySelectorAll('.net').forEach(n => n.classList.toggle('sel', n.dataset.ssid === selected));
+});
+
+// ---- validation (mirrors the firmware)
+const FIELDS = ['ssid', 'wifi_password', 'token', 'chat_id', 'mac_password', 'pin', 'pin_confirm'];
+function err(id, text) { $('r-' + id).classList.add('err'); const m = $('e-' + id); m.textContent = text; m.classList.add('on'); }
+function clearErr(id) { $('r-' + id).classList.remove('err'); $('e-' + id).classList.remove('on'); }
+FIELDS.forEach(id => $(id).addEventListener('input', () => clearErr(id)));
+function collect() {
+  return {
+    ssid: $('ssid').value.trim(), wifi_password: $('wifi_password').value, token: $('token').value.trim(),
+    chat_id: $('chat_id').value.trim(), tz: tzPosix, pin_enabled: $('pin_enabled').checked,
+    mac_password: $('mac_password').value, pin: $('pin').value, pin_confirm: $('pin_confirm').value
+  };
+}
+function validate(d) {
+  FIELDS.forEach(clearErr);
+  let first = null;
+  const bad = (id, t) => { err(id, t); first = first || id; };
+  const savedNet = status && status.configured && d.ssid === status.ssid;
+  if (d.ssid.length < 1 || new TextEncoder().encode(d.ssid).length > 32) bad('ssid', 'Enter a network name of 1–32 characters.');
+  const wl = d.wifi_password.length;
+  if (wl && !(wl >= 8 && wl <= 63 || wl === 64 && /^[0-9a-f]+$/i.test(d.wifi_password)) && !(savedNet && !wl))
+    bad('wifi_password', 'Wi-Fi passwords are 8–63 characters.');
+  const hasToken = status && status.token_hint;
+  if (!(d.token === '' && hasToken) && !/^[0-9]{5,15}:[A-Za-z0-9_-]{30,64}$/.test(d.token))
+    bad('token', 'Paste the token from @BotFather. It looks like 123456789:ABC… with no spaces.');
+  if (!/^[0-9]{1,15}$/.test(d.chat_id) || +d.chat_id <= 0) bad('chat_id', 'Use your personal numeric Chat ID, digits only.');
+  if (d.pin_enabled) {
+    const keep = pinWasOn && !d.mac_password && !d.pin && !d.pin_confirm && !(status && d.chat_id !== status.chat_id);
+    if (!keep) {
+      if (!d.mac_password || d.mac_password.length > 64 || /[^\x20-\x7e]/.test(d.mac_password))
+        bad('mac_password', 'Enter your Mac login password (1–64 characters on a US keyboard).');
+      if (!/^[0-9]{4,6}$/.test(d.pin)) bad('pin', 'Choose a PIN of 4 to 6 digits.');
+      else if (d.pin !== d.pin_confirm) bad('pin_confirm', 'The PINs don’t match.');
+    }
+  }
+  if (first) $(first).focus();
+  return !first;
+}
+
+// ---- sheet
+let pollTimer = 0;
+function step(k, st) {
+  const li = document.querySelector(`#prog [data-k="${k}"]`);
+  li.hidden = false;
+  li.className = st;
+  li.querySelector('.st').innerHTML = st === 'now' ? SVG.spin : st === 'done' ? SVG.mark : st === 'fail' ? SVG.x : '<i></i>';
+}
+function openSheet(title, lead) {
+  $('s-title').textContent = title; $('s-lead').textContent = lead || '';
+  $('s-actions').innerHTML = ''; $('s-next').hidden = true;
+  $('scrim').classList.add('on'); $('sheet').classList.add('on');
+}
+function closeSheet() { $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); clearInterval(pollTimer); $('save').disabled = false; }
+function actions(list) {
+  $('s-actions').innerHTML = '';
+  for (const [label, cls, fn] of list) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = cls; b.textContent = label; b.onclick = fn;
+    $('s-actions').appendChild(b);
+  }
+}
+
+async function save(skipTest) {
+  const d = collect();
+  if (!validate(d)) return;
+  $('save').disabled = true;
+  d.skip_test = !!skipTest;
+  const encrypting = d.pin_enabled && !!d.mac_password;
+  openSheet(skipTest ? 'Saving' : 'Connecting', skipTest ? 'Saving without a Wi-Fi test.' : 'This takes up to 30 seconds.');
+  ['check', 'encrypt', 'wifi', 'restart'].forEach(k => step(k, ''));
+  $('prog').querySelector('[data-k="encrypt"]').hidden = !encrypting;
+  $('prog').querySelector('[data-k="wifi"]').hidden = !!skipTest;
+  $('s-wifi').textContent = `Connecting to “${d.ssid}”`;
+  step('check', 'now');
+  if (encrypting) step('encrypt', 'now');
+  let r;
+  try { r = await api('/api/save', d); } catch (e) { r = {ok:false, error:'KeyWake didn’t answer. Make sure you’re still on KeyWake-Setup.'}; }
+  // Drop secrets from the page as soon as they have been sent.
+  for (const id of ['mac_password', 'pin', 'pin_confirm']) d[id] = '';
+  if (!r.ok) {
+    step('check', 'fail'); if (encrypting) step('encrypt', '');
+    $('s-title').textContent = 'Check Your Settings';
+    $('s-lead').textContent = r.error || 'Something went wrong.';
+    actions([['Edit Settings', 'primary', () => { closeSheet(); if (r.field && $(r.field)) { err(r.field, r.error); $(r.field).focus(); } }]]);
+    return;
+  }
+  step('check', 'done'); if (encrypting) step('encrypt', 'done');
+  if (r.state === 'saved') return finished(true);
+  step('wifi', 'now');
+  const started = Date.now();
+  let misses = 0;
+  pollTimer = setInterval(async () => {
+    if (DEMO) { clearInterval(pollTimer); setTimeout(() => finished(false), 1400); return; }
+    const s = await refresh(false);
+    if (!s) {
+      if (++misses === 2) $('s-lead').textContent = 'Wi-Fi is switching channels. Reconnecting to KeyWake-Setup…';
+      if (Date.now() - started > 90000) { clearInterval(pollTimer); finished(false, true); }
+      return;
+    }
+    misses = 0;
+    const t = s.test || {};
+    if (t.state === 'connected' || t.state === 'saved') { clearInterval(pollTimer); finished(false); }
+    else if (t.state === 'failed') { clearInterval(pollTimer); failed(t.message || 'Could not connect.'); }
+  }, 1500);
+}
+function finished(skipped, unknown) {
+  for (const id of ['mac_password', 'pin', 'pin_confirm', 'wifi_password', 'token']) $(id).value = '';
+  if (!skipped) step('wifi', unknown ? '' : 'done');
+  step('restart', 'done');
+  $('s-title').textContent = unknown ? 'Probably Saved' : 'All Set';
+  $('s-lead').textContent = unknown
+    ? 'The setup network went away, which usually means KeyWake joined your Wi-Fi and restarted.'
+    : skipped ? 'Settings saved. KeyWake is restarting and will keep trying your Wi-Fi.' : 'KeyWake joined your Wi-Fi and is restarting.';
+  $('s-next').hidden = false;
+  actions([]);
+}
+function failed(message) {
+  step('wifi', 'fail');
+  $('s-title').textContent = 'Couldn’t Connect';
+  $('s-lead').textContent = message + ' Nothing was saved.';
+  actions([
+    ['Edit Settings', 'primary', closeSheet],
+    ['Save Without Testing', 'secondary', () => { closeSheet(); save(true); }]
+  ]);
+}
+$('f').addEventListener('submit', e => { e.preventDefault(); save(false); });
+$('scrim').addEventListener('click', () => { if ($('s-actions').children.length) closeSheet(); });
+
+// ---- factory reset
+const alertBox = $('alert');
+function showAlert(on) { alertBox.classList.toggle('on', on); $('scrim').classList.toggle('on', on); if (on) $('a-cancel').focus(); }
+$('reset').addEventListener('click', () => showAlert(true));
+$('a-cancel').addEventListener('click', () => showAlert(false));
+$('a-ok').addEventListener('click', async () => {
+  alertBox.classList.remove('on');
+  openSheet('Erasing', 'KeyWake is clearing its settings.');
+  ['check', 'encrypt', 'wifi'].forEach(k => $('prog').querySelector(`[data-k="${k}"]`).hidden = true);
+  step('restart', 'now');
+  const r = await api('/api/reset', {}).catch(() => null);
+  step('restart', r && r.ok ? 'done' : 'fail');
+  $('s-title').textContent = r && r.ok ? 'Erased' : 'Reset Failed';
+  $('s-lead').textContent = r && r.ok ? 'KeyWake is restarting in setup mode. Rejoin KeyWake-Setup to start over.' : 'Try again, or hold BOOT for 10 seconds.';
+  actions(r && r.ok ? [] : [['Close', 'primary', closeSheet]]);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { showAlert(false); if ($('s-actions').children.length) closeSheet(); } });
+
+setPin(false, true);
+refresh(true).then(() => {
+  if (DEMO && /[?&]demo=scan\b/.test(location.search)) $('scan').click();
+  if (DEMO && /[?&]demo=pin\b/.test(location.search)) { $('pin_enabled').checked = true; setPin(true, true); }
+});
+setInterval(() => { if (!$('sheet').classList.contains('on')) refresh(false); }, 4000);
+})();
+</script>
+</body>
+</html>

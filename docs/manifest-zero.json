@@ -1,0 +1,11 @@
+{
+  "name": "KeyWake for ESP32-S3-Zero",
+  "version": "2.0.0",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [{ "path": "firmware/keywake-s3zero.factory.bin", "offset": 0 }]
+    }
+  ]
+}

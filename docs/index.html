@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en" data-type="product">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FBFBFD" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>KeyWake — Unlock a FileVault Mac from Telegram</title>
+<meta name="description" content="KeyWake turns an ESP32-S3 board into a USB keyboard you control from Telegram. It types your password at the macOS FileVault login screen, where SSH and Screen Sharing can't reach.">
+<meta property="og:title" content="KeyWake — Unlock a FileVault Mac from Telegram">
+<meta property="og:description" content="An ESP32-S3 USB keyboard that types your Mac password at the FileVault pre-boot screen when you send /unlock from Telegram.">
+<meta property="og:image" content="logo.png">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="app-icon.png">
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+<style>
+:root{
+  --bg:#FBFBFD;--bg2:#F5F5F7;--card:#FFFFFF;--ink:#1D1D1F;--ink2:#6E6E73;--ink3:#86868B;--sep:rgba(0,0,0,.1);
+  --blue:#0071E3;--blue-ink:#0066CC;--green:#34C759;--red:#FF3B30;--orange:#FF9500;
+  --nav:rgba(251,251,253,.72);--bubble-me:#007AFF;--bubble-them:#E9E9EB;--bubble-them-ink:#000;
+  --r:18px;--wrap:1040px;--ease:cubic-bezier(.32,.72,0,1);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000;--bg2:#101012;--card:#1C1C1E;--ink:#F5F5F7;--ink2:#A1A1A6;--ink3:#86868B;--sep:rgba(255,255,255,.14);
+  --blue:#0A84FF;--blue-ink:#2997FF;--nav:rgba(22,22,23,.72);--bubble-me:#0A84FF;--bubble-them:#26252A;--bubble-them-ink:#FFF}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  letter-spacing:-.022em;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-ink);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:.18em}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--card);padding:10px 14px;border-radius:10px;z-index:50}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+
+/* Nav: translucent material, content scrolls under */
+nav{position:sticky;top:0;z-index:20;background:var(--nav);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+nav::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--sep);transform:scaleY(.5)}
+nav .wrap{display:flex;align-items:center;height:52px;gap:24px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);font-weight:600;font-size:19px;letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand img{width:26px;height:26px;border-radius:6px}
+nav .links{margin-left:auto;display:flex;gap:22px;font-size:14px}
+nav .links a{color:var(--ink);opacity:.8;padding:12px 0}
+nav .links a:hover{opacity:1;text-decoration:none}
+nav .links a.cta{display:inline-flex;align-items:center;height:30px;background:var(--blue);color:#fff;opacity:1;padding:0 14px;margin:auto 0;border-radius:980px;font-weight:500}
+nav .links{align-items:center}
+
+/* Hero */
+.hero{padding:72px 0 88px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.app-icon{width:96px;height:96px;border-radius:22px;display:block;margin-bottom:28px;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.14)}
+.eyebrow{font-size:17px;font-weight:600;color:var(--orange);margin:0 0 8px;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,64px);line-height:1.05;letter-spacing:-.035em;font-weight:700;margin:0}
+.lede{font-size:clamp(19px,2.1vw,22px);line-height:1.4;letter-spacing:-.018em;color:var(--ink2);margin:20px 0 0;max-width:30em}
+.lede strong{color:var(--ink);font-weight:600}
+.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 24px;border-radius:980px;
+  font-size:17px;font-weight:500;border:0;cursor:pointer;transition:transform .2s var(--ease),background .2s,opacity .2s}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{background:#0077ED}
+.btn.ghost{color:var(--blue-ink);padding:0 8px}
+.btn.ghost:hover{text-decoration:underline}
+[data-enter]{animation:enter .9s var(--ease) both}
+[data-enter="2"]{animation-delay:.12s}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+
+/* Chat mock: the product's real interface is a Telegram conversation */
+.phone{justify-self:center;width:100%;max-width:360px;background:var(--card);border-radius:44px;padding:14px;
+  box-shadow:0 0 0 1px var(--sep),0 30px 60px -20px rgba(0,0,0,.25),0 18px 36px -18px rgba(0,0,0,.2)}
+.screen{background:var(--bg2);border-radius:32px;overflow:hidden}
+.chat-top{display:flex;align-items:center;gap:10px;padding:16px 18px 12px;background:var(--card);border-bottom:.5px solid var(--sep)}
+.chat-top img{width:36px;height:36px;border-radius:50%}
+.chat-top b{display:block;font-size:15px;letter-spacing:-.01em}
+.chat-top span{font-size:12px;color:var(--ink3)}
+.msgs{padding:16px 14px 22px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.33;letter-spacing:-.012em}
+.b{max-width:80%;padding:8px 13px;border-radius:19px;word-wrap:break-word}
+.me{align-self:flex-end;background:var(--bubble-me);color:#fff;border-bottom-right-radius:6px}
+.them{align-self:flex-start;background:var(--bubble-them);color:var(--bubble-them-ink);border-bottom-left-radius:6px}
+.me code{font:inherit}
+.stamp{align-self:center;font-size:11px;color:var(--ink3);margin:4px 0}
+.loop .b{animation:pop .5s var(--ease) both;animation-delay:.5s}
+.loop .b:nth-child(3){animation-delay:.9s}
+.loop .b:nth-child(4){animation-delay:1.4s}
+.loop .b:nth-child(5){animation-delay:2s}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}}
+
+/* Sections */
+section{padding:96px 0}
+section.alt{background:var(--bg2)}
+h2{font-size:clamp(32px,4.4vw,48px);line-height:1.08;letter-spacing:-.03em;font-weight:700;margin:0;max-width:18em}
+h2 .soft{color:var(--ink3)}
+.intro{font-size:19px;line-height:1.47;color:var(--ink2);max-width:40em;margin:18px 0 0}
+.grid{display:grid;gap:20px;margin-top:48px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border-radius:var(--r);padding:28px;box-shadow:0 0 0 .5px var(--sep)}
+section.alt .card{box-shadow:none}
+.card h3{font-size:21px;line-height:1.24;letter-spacing:-.02em;margin:14px 0 8px;font-weight:600}
+.card p{margin:0;color:var(--ink2);font-size:16px;line-height:1.5}
+.glyph{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff}
+.glyph svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.g-red{background:var(--red)}.g-blue{background:var(--blue)}.g-green{background:var(--green)}.g-gray{background:#8E8E93}
+.verdict{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:14px;font-weight:600}
+.verdict.no{color:var(--red)}.verdict.yes{color:var(--green)}
+.card.win{box-shadow:0 0 0 2px var(--green)}
+
+.steps{counter-reset:n}
+.step .num{font-size:14px;font-weight:600;color:var(--ink3)}
+.step .num::before{counter-increment:n;content:"0" counter(n)}
+.step code,.card code{font:15px ui-monospace,"SF Mono",Menlo,monospace;background:var(--bg2);padding:2px 6px;border-radius:6px;letter-spacing:0}
+section.alt .card code{background:var(--bg)}
+
+.mode{padding:32px}
+.mode .tag{display:inline-block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;color:var(--ink3)}
+.mode ul{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.mode li{display:flex;gap:10px;font-size:16px;line-height:1.45;color:var(--ink2)}
+.mode li svg{flex:none;width:18px;height:18px;margin-top:2px;fill:none;stroke:var(--green);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mode li.warn svg{stroke:var(--orange)}
+.honest{margin-top:28px;padding:22px 26px;border-radius:var(--r);background:var(--card);box-shadow:0 0 0 .5px var(--sep);color:var(--ink2);font-size:15px;line-height:1.55}
+.honest b{color:var(--ink)}
+
+/* Installer */
+.installer{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:48px;align-items:start}
+.seg{display:inline-grid;grid-template-columns:1fr 1fr;background:rgba(118,118,128,.12);border-radius:10px;padding:2px;position:relative;width:100%;max-width:420px}
+.seg button{position:relative;z-index:1;border:0;background:none;font:inherit;font-size:15px;font-weight:500;color:var(--ink);padding:9px 10px;cursor:pointer;border-radius:8px;min-height:40px}
+.seg .thumb{position:absolute;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);background:var(--card);border-radius:8px;
+  box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);transition:transform .35s var(--ease)}
+.seg[data-i="1"] .thumb{transform:translateX(100%)}
+.board{margin-top:22px}
+.board h3{margin:0 0 4px}
+.board .meta{color:var(--ink3);font-size:14px}
+esp-web-install-button{display:block;margin-top:22px}
+.install-note{margin-top:14px;font-size:14px;color:var(--ink3)}
+ol.check{margin:12px 0 0;padding-left:22px;color:var(--ink2);font-size:16px;line-height:1.5}
+ol.check li{margin:8px 0;padding-left:4px}
+ol.check b{color:var(--ink);font-weight:600}
+.unsupported{display:block;padding:14px 16px;border-radius:12px;background:rgba(255,149,0,.12);color:var(--ink);font-size:15px}
+
+footer{padding:40px 0 56px;font-size:12px;color:var(--ink3);border-top:.5px solid var(--sep)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:var(--ink2)}
+
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;gap:56px}
+  .g3,.g4{grid-template-columns:1fr 1fr}
+  .installer{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  nav .links a:not(.cta){display:none}
+  .hero{padding:44px 0 64px}
+  section{padding:72px 0}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .actions .btn.primary{width:100%}
+  .card,.mode{padding:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+@media (prefers-reduced-transparency:reduce){nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="app-icon.png" alt="" width="26" height="26">KeyWake</a>
+    <div class="links">
+      <a href="#why">Why</a>
+      <a href="#how">How It Works</a>
+      <a href="#security">Security</a>
+      <a href="https://github.com/teonlee/KeyWake#readme">Docs</a>
+      <a class="cta" href="#install">Install</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+<header class="hero" id="top">
+  <div class="wrap">
+    <div data-enter>
+      <img class="app-icon" src="app-icon.png" alt="KeyWake app icon: an open blue padlock with a key under wireless arcs" width="96" height="96">
+      <p class="eyebrow">Open-source ESP32-S3 keyboard</p>
+      <h1>Unlock a FileVault Mac from your phone.</h1>
+      <p class="lede">KeyWake plugs into your Mac as a real USB keyboard. Send <strong>/unlock</strong> from Telegram and it types your password at the pre-boot login screen, where SSH and Screen Sharing can’t reach.</p>
+      <div class="actions">
+        <a class="btn primary" href="#install">Install in Your Browser</a>
+        <a class="btn ghost" href="https://github.com/teonlee/KeyWake#readme">Read the Setup Guide ›</a>
+      </div>
+    </div>
+    <div class="phone" data-enter="2" aria-label="Example Telegram conversation with a KeyWake bot">
+      <div class="screen">
+        <div class="chat-top"><img src="app-icon.png" alt="" width="36" height="36"><div><b>KeyWake</b><span>bot</span></div></div>
+        <div class="msgs loop">
+          <span class="stamp">Today 07:42</span>
+          <span class="b me"><code>/status</code></span>
+          <span class="b them">USB HID: Ready<br>PIN mode: ON (0/5 failed)<br>Last unlock: never</span>
+          <span class="b me"><code>/unlock 4821</code></span>
+          <span class="b them">PIN accepted. Password typed and Return pressed.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="why" class="alt" aria-labelledby="why-h">
+  <div class="wrap">
+    <h2 id="why-h">The FileVault problem. <span class="soft">After a restart, your remote tools are asleep.</span></h2>
+    <p class="intro">With FileVault on, a Mac that restarts after an update or a power cut stops at a pre-boot login screen. macOS hasn’t started yet, so networking and remote-login services aren’t running. Only a keyboard plugged into the Mac gets past it.</p>
+    <div class="grid g4">
+      <div class="card"><div class="glyph g-gray"><svg viewBox="0 0 24 24"><path d="M4 17l6-5-6-5M12 19h8"/></svg></div>
+        <h3>SSH</h3><p>Starts with macOS, after the disk is unlocked.</p><span class="verdict no">✕ Can’t reach it</span></div>
+      <div class="card"><div class="glyph g-gray"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg></div>
+        <h3>Tailscale or VPN</h3><p>The tunnel is an app. It isn’t running yet.</p><span class="verdict no">✕ Can’t reach it</span></div>
+      <div class="card"><div class="glyph g-gray"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+        <h3>Screen Sharing</h3><p>A macOS service, so it’s still off too.</p><span class="verdict no">✕ Can’t reach it</span></div>
+      <div class="card win"><div class="glyph g-green"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></div>
+        <h3>KeyWake</h3><p>A real USB keyboard, which works before macOS starts.</p><span class="verdict yes">✓ Types the password</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <h2 id="how-h">From your phone to the login screen in four hops</h2>
+    <p class="intro">KeyWake needs Telegram on your phone and a 2.4 GHz Wi-Fi network near the Mac. No app to install and no port to open on your router.</p>
+    <div class="grid g4 steps">
+      <div class="card step"><span class="num"></span><h3>You send a message</h3><p>In Telegram: <code>/unlock &lt;password&gt;</code> or, in PIN mode, <code>/unlock 4821</code>.</p></div>
+      <div class="card step"><span class="num"></span><h3>Telegram delivers it</h3><p>Your private bot holds the message. Only your chat ID is obeyed.</p></div>
+      <div class="card step"><span class="num"></span><h3>KeyWake picks it up</h3><p>The board polls the bot over Wi-Fi, so it works behind any router.</p></div>
+      <div class="card step"><span class="num"></span><h3>It types on the Mac</h3><p>Shift to wake, the password, then Return. The buffer is wiped right after.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="security" class="alt" aria-labelledby="sec-h">
+  <div class="wrap">
+    <h2 id="sec-h">Two security modes: store nothing, or store it encrypted</h2>
+    <div class="grid g2">
+      <div class="card mode">
+        <span class="tag">Default</span>
+        <h3>Zero storage</h3>
+        <p>Nothing about your Mac password lives on the board.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Each <code>/unlock</code> message carries the password. KeyWake types it once and wipes it from memory.</span></li>
+          <li class="warn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg><span>The password sits in your chat history until you delete the message. KeyWake reminds you every time.</span></li>
+        </ul>
+      </div>
+      <div class="card mode">
+        <span class="tag">Optional</span>
+        <h3>PIN-encrypted unlock</h3>
+        <p>Store the password encrypted, send only a 4–6 digit PIN.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>PBKDF2-HMAC-SHA256 (100,000 rounds) turns your PIN into an AES-256-GCM key. The board keeps only salt, IV, ciphertext and tag.</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Neither the board nor your Telegram history holds the plaintext password.</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Five wrong PINs erase the stored password. The count survives power cycles.</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="honest"><b>What the PIN can’t do.</b> A 4–6 digit PIN is short. Someone who takes the board and dumps its flash could try every PIN offline in minutes; the five-try wipe only stops guessing through Telegram. Keep the board where people can’t pick it up. Bot chats in Telegram aren’t end-to-end encrypted, so delete unlock messages after use. Setup runs on an open Wi-Fi network, so do it somewhere private.</p>
+  </div>
+</section>
+
+<section id="install" aria-labelledby="inst-h">
+  <div class="wrap">
+    <h2 id="inst-h">Install KeyWake from this page in about a minute</h2>
+    <p class="intro">Flashing uses Web Serial, which works in <b>Chrome</b> or <b>Edge</b> on a desktop or laptop. Safari, Firefox and phones can’t flash.</p>
+    <div class="installer">
+      <div class="card">
+        <div class="seg" id="seg" data-i="0" role="radiogroup" aria-label="Board">
+          <span class="thumb"></span>
+          <button type="button" role="radio" aria-checked="true" data-board="zero">ESP32-S3-Zero</button>
+          <button type="button" role="radio" aria-checked="false" data-board="box">ATK ESP32-S3-BOX</button>
+        </div>
+        <div class="board" id="board-info">
+          <h3 id="b-name">Waveshare ESP32-S3-Zero</h3>
+          <div class="meta" id="b-meta">4 MB flash · RGB status LED · native USB-C</div>
+        </div>
+        <esp-web-install-button id="installer" manifest="manifest-zero.json">
+          <button slot="activate" class="btn primary" type="button">Connect &amp; Install</button>
+          <span slot="unsupported" class="unsupported">This browser can’t flash boards. Open this page in Chrome or Edge on a computer.</span>
+          <span slot="not-allowed" class="unsupported">Flashing needs a secure page (https).</span>
+        </esp-web-install-button>
+        <p class="install-note">Installing erases the board, including any saved settings.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Before you click Install</h3>
+        <ol class="check" id="b-steps">
+          <li>Use a USB-C <b>data</b> cable. Charge-only cables are the usual cause of “no port found”.</li>
+          <li id="b-port">Hold <b>BOOT</b>, plug the board into this computer, then release BOOT. Once KeyWake is installed the board acts as a keyboard, so it only shows up as a serial port in this download mode.</li>
+          <li>Click <b>Connect &amp; Install</b> and pick the port named <b>USB JTAG/serial debug unit</b> or similar.</li>
+          <li>When it finishes, press <b>RESET</b> (or unplug and replug) to start KeyWake.</li>
+          <li>On your phone, join the Wi-Fi network <b>KeyWake-Setup</b>. The setup page opens on its own; if not, browse to <b>192.168.4.1</b>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>KeyWake is open source under the Apache License 2.0. Not affiliated with Apple or Telegram.</span>
+    <span><a href="https://github.com/teonlee/KeyWake#readme">README</a> · <a href="https://github.com/teonlee/KeyWake/blob/main/README_CN.md">中文说明</a> · <a href="https://github.com/teonlee/KeyWake/blob/main/NOTICE">Third-party notices</a></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const boards = {
+    zero: {manifest: 'manifest-zero.json', name: 'Waveshare ESP32-S3-Zero', meta: '4 MB flash · RGB status LED · native USB-C',
+      port: 'Hold <b>BOOT</b>, plug the board into this computer, then release BOOT. Once KeyWake is installed the board acts as a keyboard, so it only shows up as a serial port in this download mode.'},
+    box: {manifest: 'manifest-box.json', name: 'ATK ESP32-S3-BOX', meta: '16 MB flash · 320×240 status screen · two USB-C ports',
+      port: 'Flash through the <b>UART</b> port (CH343 serial chip). If the port doesn’t connect, hold <b>BOOT</b> and press <b>RESET</b>. Later, plug the <b>USB / USB-SLAVE</b> port into the Mac: that one is the keyboard.'}
+  };
+  const seg = document.getElementById('seg');
+  seg.addEventListener('click', e => {
+    const b = e.target.closest('button[data-board]');
+    if (!b) return;
+    const k = b.dataset.board, d = boards[k];
+    seg.dataset.i = k === 'box' ? '1' : '0';
+    seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    document.getElementById('installer').setAttribute('manifest', d.manifest);
+    document.getElementById('b-name').textContent = d.name;
+    document.getElementById('b-meta').textContent = d.meta;
+    document.getElementById('b-port').innerHTML = d.port;
+  });
+})();
+</script>
+</body>
+</html>

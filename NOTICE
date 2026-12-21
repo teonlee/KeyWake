@@ -1,0 +1,45 @@
+KeyWake
+Copyright 2026 KeyWake contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The firmware images built from this repository (docs/firmware/*.bin) contain
+or link the following third-party software:
+
+- Arduino core for the ESP32 (arduino-esp32), Espressif Systems
+  License: GNU Lesser General Public License v2.1 (LGPL-2.1)
+  https://github.com/espressif/arduino-esp32
+  Used unmodified. The complete KeyWake source and build steps are published
+  in this repository, so the factory images can be rebuilt and relinked
+  against a modified core (pio run).
+
+- ESP-IDF, Espressif Systems
+  License: Apache License 2.0
+  https://github.com/espressif/esp-idf
+
+- Mbed TLS / TF-PSA-Crypto, The Mbed TLS Contributors (via ESP-IDF)
+  License: Apache License 2.0 (dual-licensed Apache-2.0 OR GPL-2.0-or-later;
+  used under Apache-2.0)
+  https://github.com/Mbed-TLS/mbedtls
+
+- TinyUSB, Ha Thach (via arduino-esp32 / ESP-IDF)
+  License: MIT
+  https://github.com/hathach/tinyusb
+
+- cJSON, Dave Gamble and cJSON contributors (via ESP-IDF)
+  License: MIT
+  https://github.com/DaveGamble/cJSON
+
+- DejaVu Sans Mono glyphs, rasterized into src/font.h for the ESP32-S3-BOX
+  status screen. License: Bitstream Vera / DejaVu font license
+  (see FONT-LICENSE.txt).
+
+The flasher page (docs/index.html) loads:
+
+- ESP Web Tools 10.5.2, ESPHome / Open Home Foundation
+  License: Apache License 2.0
+  https://github.com/esphome/esp-web-tools
+  (loaded at runtime from unpkg.com; not redistributed in this repository)
+
+Build-time tools that do not end up in the firmware: PlatformIO Core
+(Apache-2.0), esptool (GPL-2.0-or-later, invoked as a separate program).

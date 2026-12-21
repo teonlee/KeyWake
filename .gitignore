@@ -1,3 +1,17 @@
-.venv-pio/
+# Build output and local toolchains
 .pio/
+.venv-pio/
+.vscode/
+# Generated from web/portal.html by scripts/embed_ui.py at build time
+src/portal_gz.h
+
+# Secrets: never commit these
+include/config.h
+secrets*
+*.secret
+.env
+*.pem
+*.key
+
+# macOS
 .DS_Store
