@@ -1,0 +1,4 @@
+/include/config.h
+.pio/
+backups/*.bin
+backups/*.sha256
