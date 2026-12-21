@@ -175,6 +175,12 @@ tests/run_tests.sh              # 主机单元测试（需 brew install mbedtls�
 - PIN 能防止明文出现在 Telegram 记录里，也能防住随手读取 flash，但挡不住拿到开发板的有心人（[详见](#坦白说明)）。
 - 与 Apple、Telegram 无关联。
 
+## More by teonlee
+
+- [teonlee 的 GitHub](https://github.com/teonlee)
+- [QuotaBar](https://github.com/teonlee/QuotaBar)
+- [RungRelay](https://github.com/teonlee/RungRelay)
+
 ## 许可证
 
 Apache License 2.0，见 [LICENSE](LICENSE)。第三方组件及其许可证见 [NOTICE](NOTICE)。BOX 屏幕字体为光栅化的 DejaVu Sans Mono（[FONT-LICENSE.txt](FONT-LICENSE.txt)）。

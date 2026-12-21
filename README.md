@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://teonlee.github.io/KeyWake/"><b>One-click browser installer</b></a> ·
-  <a href="README_CN.md">中文说明</a> ·
+  <a href="README.zh-CN.md">中文说明</a> ·
   <a href="#setup">Setup</a> ·
   <a href="#security">Security</a>
 </p>
@@ -210,6 +210,12 @@ tests/               host unit tests
 - One authorized chat. Group chats are ignored.
 - The PIN protects against Telegram history and casual flash reads, not against a determined attacker who has the board ([details](#the-honest-part)).
 - Not affiliated with Apple or Telegram.
+
+## More by teonlee
+
+- [teonlee on GitHub](https://github.com/teonlee)
+- [QuotaBar](https://github.com/teonlee/QuotaBar)
+- [RungRelay](https://github.com/teonlee/RungRelay)
 
 ## License
 
