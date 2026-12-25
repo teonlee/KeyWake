@@ -15,6 +15,12 @@ constexpr const char *K_TZ = "tz";
 constexpr const char *K_BLOB = "pin_blob";
 constexpr const char *K_FAILS = "pin_fails";
 constexpr const char *K_SETUP = "boot_setup";
+constexpr const char *K_MODE = "mode";
+constexpr const char *K_BUID = "buid";
+constexpr const char *K_BTOPIC = "btopic";
+constexpr const char *K_BKEY = "bkey";
+constexpr const char *K_BMAC = "bmac";
+constexpr const char *kDefaultTopic = "keywake006";
 
 // Each call opens and closes its own handle; NVS itself is thread-safe.
 struct Nvs {
@@ -44,7 +50,21 @@ bool load(Settings &s) {
   if (n.p.isKey(K_TZ)) readStr(n.p, K_TZ, s.tz, sizeof s.tz);
   if (!s.tz[0]) strlcpy(s.tz, "UTC0", sizeof s.tz);
   s.chatId = n.p.isKey(K_CHAT) ? n.p.getLong64(K_CHAT, 0) : 0;
-  return s.ssid[0] && s.token[0] && s.chatId > 0;
+  // Absent mode key: firmware saved before Bemfa. Keep Telegram.
+  uint8_t mode = n.p.isKey(K_MODE) ? n.p.getUChar(K_MODE, 0) : 0;
+  s.trigger = mode == 1 ? Trigger::Bemfa : Trigger::Telegram;
+  readStr(n.p, K_BUID, s.bemfaUid, sizeof s.bemfaUid);
+  readStr(n.p, K_BTOPIC, s.bemfaTopic, sizeof s.bemfaTopic);
+  if (!s.bemfaTopic[0]) strlcpy(s.bemfaTopic, kDefaultTopic, sizeof s.bemfaTopic);
+  readStr(n.p, K_BKEY, s.bemfaKeyword, sizeof s.bemfaKeyword);
+  readStr(n.p, K_BMAC, s.bemfaSecret, sizeof s.bemfaSecret);
+  return configured(s);
+}
+
+bool configured(const Settings &s) {
+  if (!s.ssid[0]) return false;
+  if (s.trigger == Trigger::Bemfa) return s.bemfaUid[0] && s.bemfaSecret[0];
+  return s.token[0] && s.chatId > 0;
 }
 
 bool saveSettings(const Settings &s) {
@@ -55,6 +75,12 @@ bool saveSettings(const Settings &s) {
   ok &= n.p.putString(K_TOKEN, s.token) == strlen(s.token);
   ok &= n.p.putLong64(K_CHAT, s.chatId) == sizeof(int64_t);
   ok &= n.p.putString(K_TZ, s.tz) == strlen(s.tz);
+  ok &= n.p.putUChar(K_MODE, s.trigger == Trigger::Bemfa ? 1 : 0) == sizeof(uint8_t);
+  ok &= n.p.putString(K_BUID, s.bemfaUid) == strlen(s.bemfaUid);
+  const char *topic = s.bemfaTopic[0] ? s.bemfaTopic : kDefaultTopic;
+  ok &= n.p.putString(K_BTOPIC, topic) == strlen(topic);
+  ok &= n.p.putString(K_BKEY, s.bemfaKeyword) == strlen(s.bemfaKeyword);
+  ok &= n.p.putString(K_BMAC, s.bemfaSecret) == strlen(s.bemfaSecret);
   return ok;
 }
 

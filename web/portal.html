@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>KeyWake Setup</title>
@@ -14,11 +14,6 @@
   --orange:#FF9500;--material:rgba(245,245,247,.72);--sheet:#FFFFFF;--scrim:rgba(0,0,0,.32);
   --radius:12px;--row:44px;--pad:16px;
   --ease:cubic-bezier(.32,.72,0,1);
-}
-@media (prefers-color-scheme:dark){
-  :root{--bg:#000;--card:#1C1C1E;--fill:rgba(118,118,128,.24);--label:#FFF;--label2:rgba(235,235,245,.6);
-  --label3:rgba(235,235,245,.3);--sep:rgba(84,84,88,.6);--blue:#0A84FF;--green:#30D158;--red:#FF453A;
-  --orange:#FF9F0A;--material:rgba(0,0,0,.7);--sheet:#1C1C1E;--scrim:rgba(0,0,0,.55)}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -45,6 +40,19 @@ h1{font-size:28px;line-height:1.14;font-weight:700;letter-spacing:-.021em;margin
 .pill.setup{color:var(--blue)}
 .pill.setup .dot{background:var(--blue);animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
+
+
+/* Mode picker */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.mode{appearance:none;border:0;background:#fff;border-radius:16px;padding:16px 14px 14px;text-align:left;cursor:pointer;
+  box-shadow:0 0 0 1px rgba(60,60,67,.12);min-height:118px;display:flex;flex-direction:column;gap:6px}
+.mode.on{box-shadow:0 0 0 2px #007AFF;background:#fff}
+.mode .who{font-size:16px;font-weight:650;letter-spacing:-.02em;line-height:1.25}
+.mode .why{font-size:13px;line-height:1.35;color:rgba(60,60,67,.6)}
+.mode .tick{margin-top:auto;color:#007AFF;font-size:13px;font-weight:600;visibility:hidden}
+.mode.on .tick{visibility:visible}
+@media (max-width:520px){.modes{grid-template-columns:1fr}}
+.hidden{display:none!important}
 
 /* Inset grouped lists */
 section{margin-top:30px}
@@ -214,6 +222,22 @@ input::placeholder{color:var(--label3)}
   </header>
 
   <form id="f" novalidate autocomplete="off">
+
+  <section aria-labelledby="h-mode">
+    <h2 class="hd" id="h-mode">选择解锁方式 · How to unlock</h2>
+    <div class="modes" role="radiogroup" aria-label="Unlock mode">
+      <button type="button" class="mode" id="mode-bemfa" role="radio" aria-checked="false">
+        <span class="who">🇨🇳 国内用户 · 巴法云</span>
+        <span class="why">免翻墙 · 微信 / Siri / 快捷指令一键解锁</span>
+        <span class="tick">已选择</span>
+      </button>
+      <button type="button" class="mode on" id="mode-telegram" role="radio" aria-checked="true">
+        <span class="who">🌍 海外用户 · Telegram</span>
+        <span class="why">Telegram 机器人远程解锁</span>
+        <span class="tick">已选择</span>
+      </button>
+    </div>
+  </section>
   <!-- 1. Wi-Fi -->
   <section aria-labelledby="h-wifi">
     <h2 class="hd" id="h-wifi">Wi-Fi Network</h2>
@@ -234,7 +258,7 @@ input::placeholder{color:var(--label3)}
   </section>
 
   <!-- 2. Telegram -->
-  <section aria-labelledby="h-tg">
+  <section aria-labelledby="h-tg" id="sec-tg">
     <h2 class="hd" id="h-tg">Telegram Bot</h2>
     <div class="card">
       <label class="row" id="r-token"><span class="lbl">Bot Token</span>
@@ -262,8 +286,32 @@ input::placeholder{color:var(--label3)}
     <p class="ft" id="tg-ft">KeyWake obeys private messages from this chat ID only. Everyone else is ignored.</p>
   </section>
 
+
+  <section aria-labelledby="h-bemfa" id="sec-bemfa" class="hidden">
+    <h2 class="hd" id="h-bemfa">巴法云 · Bemfa</h2>
+    <div class="card">
+      <label class="row" id="r-bemfa_uid"><span class="lbl">巴法云私钥</span>
+        <input type="password" id="bemfa_uid" placeholder="粘贴 UID" maxlength="64" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button type="button" class="reveal" data-for="bemfa_uid">显示</button></label>
+      <label class="row" id="r-bemfa_mac"><span class="lbl">Mac 登录密码</span>
+        <input type="password" id="bemfa_mac" placeholder="开机密码" maxlength="64" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button type="button" class="reveal" data-for="bemfa_mac">显示</button></label>
+      <details class="more" id="bemfa-adv">
+        <summary>▸ 高级设置（已自动配好，一般不用改）
+          <svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg></summary>
+        <label class="row" id="r-bemfa_topic"><span class="lbl">主题 Topic</span>
+          <input type="text" id="bemfa_topic" value="keywake006" maxlength="32" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label class="row" id="r-bemfa_keyword"><span class="lbl">触发词</span>
+          <input type="text" id="bemfa_keyword" placeholder="留空即可：on / unlock / wake" maxlength="32" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <div class="row"><span class="lbl">服务器</span><span class="val">bemfa.com:8344</span></div>
+      </details>
+    </div>
+    <p class="msg" id="e-bemfa_uid"></p><p class="msg" id="e-bemfa_mac"></p><p class="msg" id="e-bemfa_topic"></p><p class="msg" id="e-bemfa_keyword"></p>
+    <p class="ft">去 <a href="https://bemfa.com" target="_blank" rel="noopener">bemfa.com</a> 免费注册，复制私钥粘贴到上面即可。主题默认 <strong>keywake006</strong>，结尾 006 会被巴法云识别成开关，微信小程序、iPhone 快捷指令 / Siri、米家 / 小爱都能直接点一下解锁。开关按钮只能发送“开”，所以 Mac 密码保存在这块小板子上。</p>
+  </section>
+
   <!-- 3. Quick Unlock -->
-  <section aria-labelledby="h-pin">
+  <section aria-labelledby="h-pin" id="sec-pin">
     <h2 class="hd" id="h-pin">Quick Unlock (Optional)</h2>
     <div class="card">
       <label class="row icon-row">
@@ -333,6 +381,7 @@ input::placeholder{color:var(--label3)}
 const $ = id => document.getElementById(id);
 const DEMO = location.protocol === 'file:' || /[?&]demo\b/.test(location.search);
 let status = null, pinWasOn = false, selected = '';
+let trigger = 'telegram';
 
 const SVG = {
   lock: '<svg class="lock" viewBox="0 0 11 14" aria-hidden="true"><path d="M5.5 0A3.5 3.5 0 0 0 2 3.5V6h-.5A1.5 1.5 0 0 0 0 7.5v5A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 9.5 6H9V3.5A3.5 3.5 0 0 0 5.5 0zM3.5 6V3.5a2 2 0 1 1 4 0V6h-4z"/></svg>',
@@ -400,10 +449,30 @@ async function refresh(first) {
       pinWasOn = !!s.pin_mode;
       $('pin_enabled').checked = pinWasOn;
       setPin(pinWasOn, true);
+      if (s.bemfa_topic) $('bemfa_topic').value = s.bemfa_topic;
+      if (s.bemfa_keyword) $('bemfa_keyword').value = s.bemfa_keyword;
+      if (s.bemfa_uid_hint) $('bemfa_uid').placeholder = '已保存 ' + s.bemfa_uid_hint + ' · 留空则保留';
+      if (s.has_bemfa_password) $('bemfa_mac').placeholder = '已保存 · 留空则保留';
+      setTrigger(s.configured ? (s.trigger === 'bemfa' ? 'bemfa' : 'telegram') : 'bemfa');
     }
     return s;
   } catch (e) { return null; }
 }
+
+
+function setTrigger(mode) {
+  trigger = mode === 'bemfa' ? 'bemfa' : 'telegram';
+  const bemfa = trigger === 'bemfa';
+  $('mode-bemfa').classList.toggle('on', bemfa);
+  $('mode-telegram').classList.toggle('on', !bemfa);
+  $('mode-bemfa').setAttribute('aria-checked', bemfa ? 'true' : 'false');
+  $('mode-telegram').setAttribute('aria-checked', bemfa ? 'false' : 'true');
+  $('sec-bemfa').classList.toggle('hidden', !bemfa);
+  $('sec-tg').classList.toggle('hidden', bemfa);
+  $('sec-pin').classList.toggle('hidden', bemfa);
+}
+$('mode-bemfa').addEventListener('click', () => setTrigger('bemfa'));
+$('mode-telegram').addEventListener('click', () => setTrigger('telegram'));
 
 // ---- PIN toggle
 function setPin(on, quiet) {
@@ -468,15 +537,20 @@ $('ssid').addEventListener('input', () => {
 });
 
 // ---- validation (mirrors the firmware)
-const FIELDS = ['ssid', 'wifi_password', 'token', 'chat_id', 'mac_password', 'pin', 'pin_confirm'];
+const FIELDS = ['ssid', 'wifi_password', 'token', 'chat_id', 'mac_password', 'pin', 'pin_confirm', 'bemfa_uid', 'bemfa_mac', 'bemfa_topic', 'bemfa_keyword'];
 function err(id, text) { $('r-' + id).classList.add('err'); const m = $('e-' + id); m.textContent = text; m.classList.add('on'); }
 function clearErr(id) { $('r-' + id).classList.remove('err'); $('e-' + id).classList.remove('on'); }
 FIELDS.forEach(id => $(id).addEventListener('input', () => clearErr(id)));
 function collect() {
+  const bemfa = trigger === 'bemfa';
   return {
-    ssid: $('ssid').value.trim(), wifi_password: $('wifi_password').value, token: $('token').value.trim(),
-    chat_id: $('chat_id').value.trim(), tz: tzPosix, pin_enabled: $('pin_enabled').checked,
-    mac_password: $('mac_password').value, pin: $('pin').value, pin_confirm: $('pin_confirm').value
+    trigger, ssid: $('ssid').value.trim(), wifi_password: $('wifi_password').value, token: $('token').value.trim(),
+    chat_id: $('chat_id').value.trim(), tz: tzPosix, pin_enabled: bemfa ? false : $('pin_enabled').checked,
+    mac_password: bemfa ? $('bemfa_mac').value : $('mac_password').value,
+    pin: $('pin').value, pin_confirm: $('pin_confirm').value,
+    bemfa_uid: $('bemfa_uid').value.trim(),
+    bemfa_topic: $('bemfa_topic').value.trim() || 'keywake006',
+    bemfa_keyword: $('bemfa_keyword').value.trim()
   };
 }
 function validate(d) {
@@ -488,6 +562,16 @@ function validate(d) {
   const wl = d.wifi_password.length;
   if (wl && !(wl >= 8 && wl <= 63 || wl === 64 && /^[0-9a-f]+$/i.test(d.wifi_password)) && !(savedNet && !wl))
     bad('wifi_password', 'Wi-Fi passwords are 8–63 characters.');
+  if (d.trigger === 'bemfa') {
+    const savedUid = status && status.bemfa_uid_hint;
+    if (!(d.bemfa_uid === '' && savedUid) && !/^[A-Za-z0-9]{8,64}$/.test(d.bemfa_uid))
+      bad('bemfa_uid', '请粘贴 bemfa.com 上的私钥（UID）。');
+    const savedMac = status && status.has_bemfa_password;
+    if (!(d.mac_password === '' && savedMac) && (!d.mac_password || d.mac_password.length > 64 || /[^\x20-\x7e]/.test(d.mac_password)))
+      bad('bemfa_mac', '请填写 Mac 登录密码（1–64 个英文字符）。');
+    if (d.bemfa_topic && !/^[A-Za-z0-9_-]{1,32}$/.test(d.bemfa_topic))
+      bad('bemfa_topic', '主题只能用字母、数字、- 或 _。');
+  } else {
   const hasToken = status && status.token_hint;
   if (!(d.token === '' && hasToken) && !/^[0-9]{5,15}:[A-Za-z0-9_-]{30,64}$/.test(d.token))
     bad('token', 'Paste the token from @BotFather. It looks like 123456789:ABC… with no spaces.');
@@ -500,6 +584,7 @@ function validate(d) {
       if (!/^[0-9]{4,6}$/.test(d.pin)) bad('pin', 'Choose a PIN of 4 to 6 digits.');
       else if (d.pin !== d.pin_confirm) bad('pin_confirm', 'The PINs don’t match.');
     }
+  }
   }
   if (first) $(first).focus();
   return !first;
@@ -533,7 +618,7 @@ async function save(skipTest) {
   if (!validate(d)) return;
   $('save').disabled = true;
   d.skip_test = !!skipTest;
-  const encrypting = d.pin_enabled && !!d.mac_password;
+  const encrypting = d.trigger !== 'bemfa' && d.pin_enabled && !!d.mac_password;
   openSheet(skipTest ? 'Saving' : 'Connecting', skipTest ? 'Saving without a Wi-Fi test.' : 'This takes up to 30 seconds.');
   ['check', 'encrypt', 'wifi', 'restart'].forEach(k => step(k, ''));
   $('prog').querySelector('[data-k="encrypt"]').hidden = !encrypting;
@@ -549,7 +634,7 @@ async function save(skipTest) {
     step('check', 'fail'); if (encrypting) step('encrypt', '');
     $('s-title').textContent = 'Check Your Settings';
     $('s-lead').textContent = r.error || 'Something went wrong.';
-    actions([['Edit Settings', 'primary', () => { closeSheet(); if (r.field && $(r.field)) { err(r.field, r.error); $(r.field).focus(); } }]]);
+    actions([['Edit Settings', 'primary', () => { closeSheet(); const field = (r.field === 'mac_password' && trigger === 'bemfa') ? 'bemfa_mac' : r.field; if (field && $('r-' + field)) { err(field, r.error); $(field).focus(); } }]]);
     return;
   }
   step('check', 'done'); if (encrypting) step('encrypt', 'done');
@@ -572,7 +657,7 @@ async function save(skipTest) {
   }, 1500);
 }
 function finished(skipped, unknown) {
-  for (const id of ['mac_password', 'pin', 'pin_confirm', 'wifi_password', 'token']) $(id).value = '';
+  for (const id of ['mac_password', 'pin', 'pin_confirm', 'wifi_password', 'token', 'bemfa_uid', 'bemfa_mac']) $(id).value = '';
   if (!skipped) step('wifi', unknown ? '' : 'done');
   step('restart', 'done');
   $('s-title').textContent = unknown ? 'Probably Saved' : 'All Set';
@@ -580,6 +665,9 @@ function finished(skipped, unknown) {
     ? 'The setup network went away, which usually means KeyWake joined your Wi-Fi and restarted.'
     : skipped ? 'Settings saved. KeyWake is restarting and will keep trying your Wi-Fi.' : 'KeyWake joined your Wi-Fi and is restarting.';
   $('s-next').hidden = false;
+  $('s-next').innerHTML = trigger === 'bemfa'
+    ? '回到平时的 Wi-Fi。之后在巴法云微信小程序、快捷指令或 Siri 里打开开关，KeyWake 就会输入 Mac 密码。'
+    : 'Rejoin your usual Wi-Fi, then send <code>/status</code> to your bot. KeyWake answers in about 30 seconds.';
   actions([]);
 }
 function failed(message) {

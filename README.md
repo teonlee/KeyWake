@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Unlock a FileVault Mac from your phone.</b><br>
-  An ESP32-S3 that plugs into your Mac as a real USB keyboard and types your password when you message it on Telegram.
+  An ESP32-S3 that plugs into your Mac as a real USB keyboard and types your password when you trigger it from Telegram, or from Bemfa (WeChat / Siri) in mainland China.
 </p>
 
 <p align="center">
@@ -77,9 +77,40 @@ With **FileVault** on, a restarted Mac stops at the **pre-boot login screen**. T
 | Port to flash | its only USB-C (in download mode) | **UART** port (CH343 USB-serial chip) |
 | Port to the Mac | the same USB-C | **USB / USB-SLAVE** port (the ESP32-S3's native USB) |
 
-Plus: a USB data cable, a 2.4 GHz Wi-Fi network near the Mac (the ESP32-S3 has no 5 GHz radio), and Telegram on your phone.
+Plus: a USB data cable, a 2.4 GHz Wi-Fi network near the Mac (the ESP32-S3 has no 5 GHz radio), and either Telegram on your phone or a Bemfa (巴法云) account in mainland China.
 
 > **ATK ESP32-S3-BOX has two USB-C ports.** The **UART** port goes to a CH343 serial chip. Use it for flashing and logs; it can't act as a keyboard. The **USB / USB-SLAVE** port is the ESP32-S3's native USB, and it **must** be the one plugged into the Mac.
+
+
+<a id="quickstart"></a>
+## 3-minute start: two remote triggers, one firmware
+
+There is one KeyWake download. After flashing, the setup page lets you pick:
+
+| | 🇨🇳 China · Bemfa (巴法云) | 🌍 Overseas · Telegram |
+|---|---|---|
+| Best for | Using KeyWake from mainland China, without Telegram | You already use Telegram |
+| Unlock from the phone | WeChat mini-program, iPhone Shortcuts / Siri, or Mi Home / XiaoAI switch | Send `/unlock` to your own bot |
+| What you type | Bemfa private key (UID) + Wi-Fi + Mac login password | Bot token + chat ID + Wi-Fi |
+
+### 🇨🇳 Bemfa, for mainland China
+
+1. Flash the firmware (step 1 below) and open setup mode.
+2. Join Wi-Fi **KeyWake-Setup**. The setup page opens by itself.
+3. Tap **🇨🇳 国内用户 · 巴法云**.
+4. Register for free at [bemfa.com](https://bemfa.com) with a personal email. No company account is required. Copy the **private key (UID)** and paste it into **巴法云私钥**.
+5. Pick your 2.4 GHz Wi-Fi, then enter the Wi-Fi password and your **Mac login password**.
+6. Tap **Save & Connect**.
+
+The topic defaults to **keywake006**. A topic ending in **006** is treated by Bemfa as a **switch**, which is what enables the WeChat mini-program button, iPhone Shortcuts / Siri, and Mi Home / XiaoAI. Turning that switch on makes KeyWake type the Mac password and press Return. Afterwards KeyWake publishes `off`, so the switch is ready for the next tap. A second tap within about 10 seconds is ignored, so the password is not typed twice.
+
+Topic, server (`bemfa.com:8344`) and the optional trigger word stay inside the collapsed **高级设置 / Advanced** section.
+
+**Note:** a switch can only send “on”, so Bemfa mode stores the Mac login password on the board. Keep the Bemfa UID private, and keep the board where other people cannot take it. Telegram zero-storage and PIN modes are unchanged.
+
+### 🌍 Telegram
+
+Tap **🌍 海外用户 · Telegram** and follow the bot steps below. Devices that were already set up for Telegram stay on Telegram after this update.
 
 <a id="setup"></a>
 ## Setup

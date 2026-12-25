@@ -6,7 +6,7 @@
 #include "store.h"
 
 #ifndef KEYWAKE_VERSION
-#define KEYWAKE_VERSION "2.0.0"
+#define KEYWAKE_VERSION "2.1.0"
 #endif
 #ifndef UNLOCK_KEY_DELAY_MS
 #define UNLOCK_KEY_DELAY_MS 35
@@ -52,6 +52,10 @@ bool pressReturn();
 
 namespace telegram {
 void start();  // spawns the polling task (normal mode)
+}
+
+namespace bemfa {
+void start();  // spawns the Bemfa TCP task (normal mode)
 }
 
 namespace portal {

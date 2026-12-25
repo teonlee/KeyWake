@@ -141,7 +141,9 @@ static void dashboard(const State &s, bool wifi, Hold hold) {
   snprintf(line, sizeof line, "%s   %d dBm",
            WiFi.localIP().toString().c_str(), int(WiFi.RSSI()));
   row(3, wifi ? line : "");
-  row(4, wifi && s.online ? "Telegram   Listening" : "Telegram   Reconnecting");
+  const char *link = settings.trigger == Trigger::Bemfa ? "Bemfa" : "Telegram";
+  snprintf(line, sizeof line, "%-9s  %s", link, wifi && s.online ? "Listening" : "Reconnecting");
+  row(4, line);
   row(5, usbReady() ? "USB HID    Ready" : "USB HID    Not mounted");
   row(6, "Recent activity", kAccent);
   for (int i = 0; i < 4; ++i) row(7 + i, s.history[i]);

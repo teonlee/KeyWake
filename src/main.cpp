@@ -1,5 +1,5 @@
 // KeyWake v2 — ESP32-S3 USB HID keyboard that wakes and unlocks a Mac
-// (including the FileVault pre-boot login) on command from Telegram.
+// (including the FileVault pre-boot login) on command from Telegram or Bemfa.
 // SPDX-License-Identifier: Apache-2.0
 //
 // Boot flow:
@@ -161,7 +161,8 @@ void setup() {
     WiFi.setAutoReconnect(true);
     WiFi.begin(settings.ssid, settings.wifiPass);
     configTzTime(settings.tz, "pool.ntp.org", "time.google.com");
-    telegram::start();
+    if (settings.trigger == Trigger::Bemfa) bemfa::start();
+    else telegram::start();
   }
   publish();
 }

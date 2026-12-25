@@ -10,6 +10,7 @@
 
 #include "app.h"
 #include "pin_crypto.h"
+#include "bemfa_parse.h"
 #include "portal_gz.h"  // generated from web/portal.html by scripts/embed_ui.py
 
 namespace {
@@ -161,6 +162,14 @@ void handleStatus() {
   if (settings.chatId > 0) snprintf(chat, sizeof chat, "%lld", (long long)settings.chatId);
   cJSON_AddStringToObject(o, "chat_id", chat);
   cJSON_AddStringToObject(o, "tz", settings.tz);
+  cJSON_AddStringToObject(o, "trigger", settings.trigger == Trigger::Bemfa ? "bemfa" : "telegram");
+  char uidHint[24] = "";
+  size_t ul = strlen(settings.bemfaUid);
+  if (ul > 4) snprintf(uidHint, sizeof uidHint, "••••%s", settings.bemfaUid + ul - 4);
+  cJSON_AddStringToObject(o, "bemfa_uid_hint", uidHint);
+  cJSON_AddStringToObject(o, "bemfa_topic", settings.bemfaTopic[0] ? settings.bemfaTopic : "keywake006");
+  cJSON_AddStringToObject(o, "bemfa_keyword", settings.bemfaKeyword);
+  cJSON_AddBoolToObject(o, "has_bemfa_password", settings.bemfaSecret[0] != 0);
   bool pin = store::hasPin();
   uint32_t fails = 0;
   if (pin) store::loadPinFails(fails);
@@ -240,6 +249,11 @@ void handleSave() {
   const char *token = str(in, "token");
   const char *chat = str(in, "chat_id");
   const char *tz = str(in, "tz");
+  const char *trigger = str(in, "trigger");
+  bool bemfa = !strcmp(trigger, "bemfa");
+  const char *uid = str(in, "bemfa_uid");
+  const char *topic = str(in, "bemfa_topic");
+  const char *keyword = str(in, "bemfa_keyword");
   bool pinOn = flag(in, "pin_enabled");
   const char *mac = str(in, "mac_password");
   const char *pin = str(in, "pin");
@@ -258,18 +272,59 @@ void handleSave() {
       where = "wifi_password", err = "Wi-Fi passwords are 8–63 characters (or 64 hex digits).";
     else strlcpy(p.wifiPass, wpass, sizeof p.wifiPass);
   }
-  if (!err) {
+  // Keep the other mode's saved credentials so switching back does not lose them.
+  strlcpy(p.token, settings.token, sizeof p.token);
+  p.chatId = settings.chatId;
+  strlcpy(p.bemfaUid, settings.bemfaUid, sizeof p.bemfaUid);
+  strlcpy(p.bemfaTopic, settings.bemfaTopic[0] ? settings.bemfaTopic : "keywake006", sizeof p.bemfaTopic);
+  strlcpy(p.bemfaKeyword, settings.bemfaKeyword, sizeof p.bemfaKeyword);
+  strlcpy(p.bemfaSecret, settings.bemfaSecret, sizeof p.bemfaSecret);
+  p.trigger = bemfa ? Trigger::Bemfa : Trigger::Telegram;
+
+  if (!bemfa && !err) {
     if (!*token && settings.token[0]) strlcpy(p.token, settings.token, sizeof p.token);
     else if (!validToken(token))
       where = "token", err = "That doesn’t look like a bot token (digits:letters from @BotFather).";
     else strlcpy(p.token, token, sizeof p.token);
   }
-  if (!err && !parseChatId(chat, p.chatId))
+  if (!bemfa && !err && !parseChatId(chat, p.chatId))
     where = "chat_id", err = "Chat ID must be your personal numeric ID (digits only).";
+  if (bemfa && !err) {
+    if (!*uid && settings.bemfaUid[0]) strlcpy(p.bemfaUid, settings.bemfaUid, sizeof p.bemfaUid);
+    else if (!kw_bemfa_uid_ok(uid))
+      where = "bemfa_uid", err = "Paste the private key (UID) from bemfa.com.";
+    else strlcpy(p.bemfaUid, uid, sizeof p.bemfaUid);
+  }
+  if (bemfa && !err) {
+    if (!*topic) strlcpy(p.bemfaTopic, "keywake006", sizeof p.bemfaTopic);
+    else if (!kw_bemfa_topic_ok(topic))
+      where = "bemfa_topic", err = "Topic: letters, digits, - or _, up to 32 characters.";
+    else strlcpy(p.bemfaTopic, topic, sizeof p.bemfaTopic);
+  }
+  if (bemfa && !err) {
+    size_t kn = strlen(keyword);
+    if (kn > 32) where = "bemfa_keyword", err = "Keyword is too long.";
+    else {
+      for (size_t i = 0; i < kn; ++i)
+        if ((unsigned char)keyword[i] < 33 || (unsigned char)keyword[i] > 126 || keyword[i] == '&' || keyword[i] == '=')
+          where = "bemfa_keyword", err = "Keyword: printable characters, no spaces.";
+      if (!err) strlcpy(p.bemfaKeyword, keyword, sizeof p.bemfaKeyword);
+    }
+  }
   if (!err) strlcpy(p.tz, *tz && validTz(tz) ? tz : settings.tz, sizeof p.tz);
 
-  bool chatChanged = configured && p.chatId != settings.chatId;
-  if (!err && !pinOn) pending.pin = PinAction::Erase;
+  bool chatChanged = !bemfa && configured && p.chatId != settings.chatId;
+  if (bemfa && !err) {
+    size_t macLen = strlen(mac);
+    if (!macLen && settings.bemfaSecret[0]) {
+      // keep stored Mac password
+    } else if (!kw_secret_format_ok(mac, macLen)) {
+      where = "mac_password", err = "Enter your Mac login password (1–64 characters on a US keyboard).";
+    } else {
+      strlcpy(p.bemfaSecret, mac, sizeof p.bemfaSecret);
+    }
+    pending.pin = PinAction::Keep;
+  } else if (!err && !pinOn) pending.pin = PinAction::Erase;
   else if (!err && !*mac && !*pin && !*pin2 && hadPin && !chatChanged) pending.pin = PinAction::Keep;
   else if (!err) {
     size_t macLen = strlen(mac);
